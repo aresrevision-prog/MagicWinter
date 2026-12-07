@@ -117,7 +117,7 @@ html,body{background:#080b0b;color:#eee8d9}
   <div style="font-size:11px;opacity:.6;margin-top:8px">Your MagicWinter username is your survivor name.</div>
   <div class="ctl"><b>WASD</b> move · <b>Shift</b> sprint · <b>Space</b> jump · <b>Mouse</b> aim · <b>LMB</b> shoot · <b>RMB</b> aim down sights · <b>R</b> reload · <b>1-4</b> weapons<br>
   <b>B</b> build mode (<b>1-7</b> pick, <b>Q</b> rotate, <b>LMB</b> place, <b>RMB</b> demolish) · <b>E</b> search crates / repair · <b>H</b> medkit · <b>G</b> eat · <b>F</b> flashlight · <b>V</b> 1st/3rd person · <b>T</b> chat · <b>Tab</b> scores<br>
-  Explore the furnished safehouses near camp [0, -14] and the eastern cabin [17, 13]. Scavenge by day. Fortify your camp. Every night the horde raids your base — bandits come too.</div>
+  Every house has a different layout and loot-room feel — enter through the front door. Scavenge by day. Fortify your camp. Every night the horde raids your base — bandits come too.</div>
 </div></div>
 
 <script type="module">
@@ -369,7 +369,45 @@ function randCar(x,z,ang,zone){const r=R(),type=zone==='rural'?(r<.6?'pickup':r<
   function house(x,z,face,big){const w=big?rnd2(11,14):rnd2(7.5,10.5),d=big?rnd2(9,11):rnd2(6.5,8.5),fl=big||R()<.35?2:1,H=fl*2.9,rh=rnd2(1.6,2.8),ang=[0,Math.PI,Math.PI/2,-Math.PI/2][face];
     const sid=SIDC(),roofc=ROOFC(),trimc=R()<.7?0xf2efe8:SIDC(),doorc=new THREE.Color().setHSL(R(),.4+R()*.4,.18+R()*.3).getHex(),shutc=R()<.5?new THREE.Color().setHSL(R(),.3+R()*.4,.15+R()*.25).getHex():null;
     const L=[];const T=(g,arr)=>{g.rotateY(ang);g.translate(x,0,z);arr.push(g);return g;};
-    const body=T(vc(gBox(w,H,d,0,H/2+.35,0,3,3),sid),MG.sid);T(vc(gBox(w+.2,.4,d+.2,0,.2,0,1,1),0x6a6660),MG.paint);
+    // Open shell: real doorway and walkable interior instead of a solid box.
+    const body=gBox(w,H,d);body.rotateY(ang);body.translate(x,H/2+.35,z);
+    const wallSeg=(ww,hh,dd,lx,ly,lz,col=sid)=>T(vc(gBox(ww,hh,dd,lx,ly,lz,3,3),col),MG.sid);
+    const wallCol=(lx,lz,ww,dd,hh)=>{const v=new THREE.Vector3(lx,0,lz).applyAxisAngle(new THREE.Vector3(0,1,0),ang);const ex=Math.abs(Math.cos(ang))*ww/2+Math.abs(Math.sin(ang))*dd/2,ez=Math.abs(Math.sin(ang))*ww/2+Math.abs(Math.cos(ang))*dd/2;addStatic({x0:x+v.x-ex,x1:x+v.x+ex,z0:z+v.z-ez,z1:z+v.z+ez,h:hh});};
+    // Back and side walls
+    wallSeg(w,H,.24,0,H/2+.35,-d/2);wallCol(0,-d/2,w,.3,H);
+    wallSeg(.24,H,d, -w/2,H/2+.35,0);wallCol(-w/2,0,.3,d,H);
+    wallSeg(.24,H,d, w/2,H/2+.35,0);wallCol(w/2,0,.3,d,H);
+    // Front wall split around a 1.6m doorway; lintel above keeps the shell continuous.
+    const gap=1.65,sideW=(w-gap)/2;
+    wallSeg(sideW,H,.24,-(gap+sideW)/2,H/2+.35,d/2);wallCol(-(gap+sideW)/2,d/2,sideW,.3,H);
+    wallSeg(sideW,H,.24,(gap+sideW)/2,H/2+.35,d/2);wallCol((gap+sideW)/2,d/2,sideW,.3,H);
+    wallSeg(gap,H-2.25,.24,dx||0,2.25+(H-2.25)/2,d/2);wallCol(dx||0,d/2,gap,.3,H);
+    // Floor, worn rug and room-specific clutter
+    T(vc(gBox(w-.5,.12,d-.5,0,.34,0,3,3),R()<.5?0x75634a:0x68675c),MG.paint);
+    const roomSeed=R(),bedX=(R()-.5)*Math.max(0,w-4),bedZ=-d*.18;
+    T(vc(gBox(2.05,.24,2.65,bedX,.55,bedZ),0x493b2c),MG.prop);
+    T(vc(gBox(1.92,.2,2.5,bedX,.76,bedZ),pick([0x777263,0x5c665c,0x66504a,0x77716a])),MG.prop);
+    T(vc(gBox(1.05,.14,.48,bedX,.91,bedZ-0.88),0xc1b8a3),MG.prop);
+    const tableX=R()<.5?-w*.25:w*.25,tableZ=d*.22;
+    T(vc(gBox(1.65,.13,.85,tableX,1.02,tableZ),0x59412c),MG.prop);
+    for(const sx of[-.7,.7])for(const sz of[-.3,.3])T(vc(gBox(.1,.92,.1,tableX+sx,.52,tableZ+sz),0x393630),MG.iron);
+    // Distinct furniture arrangement and props in every house
+    const cabinetX=-Math.sign(tableX||1)*(w*.34),cabinetZ=-d*.35;
+    T(vc(gBox(.8,1.35,.55,cabinetX,1.02,cabinetZ),pick([0x514536,0x55584c,0x51413a,0x686052])),MG.prop);
+    for(let sh=0;sh<2;sh++)T(vc(gBox(.86,.06,.58,cabinetX, .65+sh*.5,cabinetZ+.02),0x8a795c),MG.trim);
+    const chairX=tableX+(tableX>0?-1.2:1.2);
+    T(vc(gBox(.55,.12,.55,chairX,.62,tableZ),0x51402e),MG.prop);
+    T(vc(gBox(.55,.72,.12,chairX,.98,tableZ-.22),0x51402e),MG.prop);
+    // Kitchen/storage sideboard, boxes and scattered supplies
+    T(vc(gBox(1.25,.78,.48,-w*.12,.78,d*.39),0x555047),MG.prop);
+    for(let q=0;q<3;q++){const px=-w*.12+(q-1)*.34;T(vc(gBox(.22,.3,.22,px,1.3,d*.39),pick([0x879078,0x927c50,0x6d7780,0x774a3a])),MG.prop);}
+    const rugX=R()<.5?-w*.2:w*.2;T(vc(gBox(2.6,.025,1.65,rugX,.415,0),pick([0x55483e,0x6a5943,0x4d5145,0x62534d])),MG.trim);
+    // Warm lamp practical, one unique light source per room.
+    const lx=(R()-.5)*w*.55,lz=(R()-.5)*d*.45;
+    T(vc(gBox(.22,.34,.22,lx,2.15,lz),0xe1b56c),MG.trim);
+    const roomLight=new THREE.PointLight(0xffc987,1.35+R()*.65,Math.max(7,Math.min(12,w+d)),2);
+    const wp=new THREE.Vector3(lx,2.2,lz).applyAxisAngle(new THREE.Vector3(0,1,0),ang);roomLight.position.set(x+wp.x,2.2,z+wp.z);scene.add(roomLight);
+    wallCol(0,0,.01,.01,.01);
     T(vc(roofGeo(w,d,rh).translate(0,H+.35,0),roofc),MG.shing);T(vc(gableGeo(w,d,rh).translate(0,H+.35,0),sid),MG.sid);
     const dx=rnd2(-w/4,w/4);T(vc(gBox(1.05,2.15,.12,dx,1.42,d/2+.04),doorc),MG.paint);T(vc(gBox(1.35,2.35,.06,dx,1.5,d/2+.02),trimc),MG.paint);
     const win=(wx,wy,wz,rot)=>{const g1=gBox(1.1,1.25,.06,0,0,.04),g2=vc(gBox(1.35,1.5,.05,0,0,0),trimc);for(const gg of[g1,g2]){gg.rotateY(rot);gg.translate(wx,wy,wz);}vc(g1,0x1a2429);T(g1,MG.paint);T(g2,MG.paint);if(shutc&&!rot){for(const s of[-1,1])T(vc(gBox(.45,1.4,.05,wx+s*.95,wy,wz+.03),shutc),MG.paint);}};
@@ -380,7 +418,7 @@ function randCar(x,z,ang,zone){const r=R(),type=zone==='rural'?(r<.6?'pickup':r<
     const drvX=gw?w/2+gw/2:dx;const dl=Math.max(2,12-d/2);if(R()<.55){const v=new THREE.Vector3(drvX,0,d/2+dl/2+.6).applyAxisAngle(new THREE.Vector3(0,1,0),ang);carSpots.push([x+v.x,z+v.z,ang+Math.PI/2+(R()<.5?Math.PI:0),'sub']);}T(gBox(3,.04,dl,drvX,.03,d/2+dl/2,2,2),MG.walk);
     if(R()<.65){const fd=d/2+.3,bk=-d/2-5;const fen=(x1,z1,x2,z2)=>{const len=Math.hypot(x2-x1,z2-z1),g=new THREE.PlaneGeometry(len,1.1);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*len/2);g.rotateY(-Math.atan2(z2-z1,x2-x1));g.translate((x1+x2)/2,.55,(z1+z2)/2);T(g,MG.fence);};const hw=w/2+(gw||0)+1;fen(-w/2-1,bk,hw,bk);fen(-w/2-1,bk,-w/2-1,fd-d);fen(hw,bk,hw,fd-d);}
     T(vc(gBox(.15,1.1,.15,drvX+2,.55,d/2+dl-.6),0x3a3a3a),MG.paint);T(vc(gBox(.5,.35,.3,drvX+2,1.2,d/2+dl-.6),new THREE.Color().setHSL(R(),.5,.35).getHex()),MG.paint);
-    body.computeBoundingBox();const bb=body.boundingBox;const col={x0:bb.min.x,x1:bb.max.x,z0:bb.min.z,z1:bb.max.z,h:H+rh+.4,bld:1};addStatic(col);buildings.push(col);
+    body.computeBoundingBox();const bb=body.boundingBox;const col={x0:bb.min.x,x1:bb.max.x,z0:bb.min.z,z1:bb.max.z,h:H+rh+.4,bld:1};buildings.push(col);
     if(gw){const gg=new THREE.Box3().setFromBufferAttribute(MG.sid[MG.sid.length-1].attributes.position);addStatic({x0:gg.min.x,x1:gg.max.x,z0:gg.min.z,z1:gg.max.z,h:3,bld:1});}
     if(R()<.55){const v=new THREE.Vector3(dx+1.6,0,d/2+1.4).applyAxisAngle(new THREE.Vector3(0,1,0),ang);crates.push({x:x+v.x,z:z+v.z});}
     return{w,d};}
@@ -598,8 +636,9 @@ function makeRPM(o){const root=new THREE.Group();const m=SkeletonUtils.clone(RPM
   const mixer=new THREE.AnimationMixer(m),acts={};for(const k of['Idle','Walk','Run'])if(CLIPS[k])acts[k]=mixer.clipAction(CLIPS[k]);if(acts.Idle){acts.Idle.play();acts.Idle.time=Math.random()*2;}
   const L=new THREE.Vector3(),F=new THREE.Vector3(),UPV=new THREE.Vector3(0,1,0);
   return{g:root,m,bones,mixer,acts,cur:'Idle',rpm:true,gun,mats:[skinM||mats[0],topM||mats[0],botM||mats[0]],ph:Math.random()*6,L,F,UPV,zombie:o.zombie};}
-function animRPM(h,moving,dt,speed,mode){const want=!moving?'Idle':speed>3.3?'Run':'Walk';if(h.cur!==want&&h.acts[want]){const a=h.acts[want],b=h.acts[h.cur];a.reset().play();if(b)a.crossFadeFrom(b,.25,false);h.cur=want;}
-  if(want==='Walk'&&h.acts.Walk)h.acts.Walk.timeScale=clamp(speed/(mode==='zombie'?2.2:1.5),.45,1.7);if(want==='Run'&&h.acts.Run)h.acts.Run.timeScale=clamp(speed/5,.7,1.3);
+function animRPM(h,moving,dt,speed,mode){const runThreshold=mode==='zombie'?3.5:5.7;const want=!moving?'Idle':speed>runThreshold?'Run':'Walk';if(h.cur!==want&&h.acts[want]){const a=h.acts[want],b=h.acts[h.cur];a.reset().play();if(b)a.crossFadeFrom(b,.2,false);h.cur=want;}
+  // Match clip cadence to actual world speed to reduce foot sliding at normal and sprint pace.
+  if(want==='Walk'&&h.acts.Walk)h.acts.Walk.timeScale=clamp(speed/(mode==='zombie'?2.2:4.3),.65,1.45);if(want==='Run'&&h.acts.Run)h.acts.Run.timeScale=clamp(speed/(mode==='zombie'?4.2:7.6),.72,1.35);
   h.mixer.update(dt);h.ph+=dt;h.g.updateMatrixWorld(true);const b=h.bones,ry=h.g.rotation.y;h.L.set(Math.cos(ry),0,-Math.sin(ry));h.F.set(Math.sin(ry),0,Math.cos(ry));
   if(mode==='zombie'||mode==='attack'){const atk=mode==='attack';rotW(b.Spine1,h.L,.28);rotW(b.Neck,h.F,Math.sin(h.ph*.7)*.25);rotW(b.Head,h.L,-.15);
     for(const[sn,sd]of[['Left',1],['Right',-1]]){const w=Math.sin(h.ph*(atk?14:1.3)+sd)*(atk?.5:.08);_d1.copy(h.F).addScaledVector(h.L,sd*.18).addScaledVector(h.UPV,atk?.9+w:-.12+w).normalize();_d2.copy(h.F).addScaledVector(h.L,-sd*.08).addScaledVector(h.UPV,atk?1.2:.05).normalize();aimLimb(b[sn+'Arm'],b[sn+'ForeArm'],b[sn+'Hand'],_d1,_d2);}}
@@ -812,7 +851,7 @@ function updatePlayer(dt){fireCd-=dt;
   P.food=Math.max(0,P.food-dt*.14);if(P.food<=0)P.hp-=dt*.8;else if(P.food>60&&P.hp<100)P.hp=Math.min(100,P.hp+dt*.6);
   for(const s of structs.values())if(s.t==='fire'&&Math.hypot(s.x-P.x,s.z-P.z)<5)P.hp=Math.min(100,P.hp+dt*2.5);
   if(P.hp<=0)localDamage(1);
-  me.g.position.set(P.x,P.y,P.z);me.g.rotation.y=P.yaw+Math.PI;animHuman(me,moving,dt,sprint?5:3,cur===0?'walk':'gun');
+  me.g.position.set(P.x,P.y,P.z);me.g.rotation.y=P.yaw+Math.PI;animHuman(me,moving,dt,moving?sp:0,cur===0?'walk':'gun');
   if(!buildMode&&locked&&!chatOpen&&mouseDown&&(WEAP[cur].auto||clicked))fire();clicked=false;
   cam();updateBuildGhost();updateInteract();}
 function fire(){const w=WEAP[cur];if(fireCd>0||reloadT>0)return;
