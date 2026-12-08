@@ -401,7 +401,7 @@ function randCar(x,z,ang,zone){const r=R(),type=zone==='rural'?(r<.6?'pickup':r<
     // Kitchen/storage sideboard, boxes and scattered supplies
     T(vc(gBox(1.25,.78,.48,-w*.12,.78,d*.39),0x555047),MG.prop);
     for(let q=0;q<3;q++){const px=-w*.12+(q-1)*.34;T(vc(gBox(.22,.3,.22,px,1.3,d*.39),pick([0x879078,0x927c50,0x6d7780,0x774a3a])),MG.prop);}
-    const rugX=R()<.5?-w*.2:w*.2;T(vc(gBox(2.6,.025,1.65,rugX,.415,0),pick([0x55483e,0x6a5943,0x4d5145,0x62534d])),MG.trim);
+    const rugX=R()<.5?-w*.2:w*.2;T(vc(gBox(2.6,.025,1.65,rugX,.415,0),pick([0x55483e,0x6a5943,0x4d5145,0x62534d])),MG.trim);\n    // A different room archetype adds a distinct focal prop to each house.\n    if(roomSeed<.25){T(vc(gBox(1.25,1.55,.62,w*.31,1.12,-d*.32),0x4a493f),MG.prop);for(let q=0;q<3;q++)T(vc(gBox(.9,.06,.58,w*.31,.65+q*.48,-d*.32+.04),0x9a8764),MG.trim);}\n    else if(roomSeed<.5){T(vc(gBox(.8,1.7,.75,-w*.32,1.1,d*.28),0x555d5c),MG.iron);T(vc(gBox(.86,.12,.8,-w*.32,1.85,d*.28),0x9b835e),MG.trim);}\n    else if(roomSeed<.75){for(let q=0;q<3;q++)T(vc(gBox(.62,.7,.62,w*.28+(q%2)*.35,.55+Math.floor(q/2)*.12,-d*.3),pick([0x69503a,0x5b5b50,0x6d6252])),MG.prop);}\n    else{T(vc(gBox(1.5,.16,.72,-w*.28,1.05,-d*.34),0x60472e),MG.prop);for(let q=0;q<4;q++)T(vc(gBox(.18,.3,.18,-w*.75+q*.42,1.28,-d*.34),pick([0x8b754b,0x65735b,0x7b5140])),MG.prop);}
     // Warm lamp practical, one unique light source per room.
     const lx=(R()-.5)*w*.55,lz=(R()-.5)*d*.45;
     T(vc(gBox(.22,.34,.22,lx,2.15,lz),0xe1b56c),MG.trim);
@@ -842,7 +842,7 @@ function updatePlayer(dt){fireCd-=dt;
   if(reloadT>0){reloadT-=dt;if(reloadT<=0)finishReload();}
   let mx=0,mz=0;if(!chatOpen){if(K.KeyW)mz-=1;if(K.KeyS)mz+=1;if(K.KeyA)mx-=1;if(K.KeyD)mx+=1;}
   const moving=mx||mz;const sprint=K.ShiftLeft&&P.stam>1&&moving&&!aiming;
-  P.stam=clamp(P.stam+(sprint?-22:14)*dt,0,100);let sp=sprint?7.6:4.3;if(aiming)sp*=.55;animSpeed+=((moving?sp:0)-animSpeed)*Math.min(1,dt*(moving?12:9));
+  P.stam=clamp(P.stam+(sprint?-22:(P.sheltered?22:14))*dt,0,100);let sp=sprint?7.6:4.3;if(aiming)sp*=.55;animSpeed+=((moving?sp:0)-animSpeed)*Math.min(1,dt*(moving?12:9));
   if(moving){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);let vx=rx*mx-fx*mz,vz=rz*mx-fz*mz;const l=Math.hypot(vx,vz);P.x+=vx/l*sp*dt;P.z+=vz/l*sp*dt;}
   {const gh=heightAt(P.x,P.z);if(P.grounded&&P.vy<=0&&P.y-gh<.45)P.y=gh;P.vy-=22*dt;P.y+=P.vy*dt;P.grounded=false;if(P.y<=gh){P.y=gh;P.vy=0;P.grounded=true;if(K.Space&&!chatOpen){P.vy=7.2;P.grounded=false;}}}
   collideStatic(P,.4);collideStructs(P,.4,false);for(const v of zview.values()){const dx=P.x-v.x,dz=P.z-v.z,rr=.4+ZT[v.t].r,d=Math.hypot(dx,dz);if(d<rr&&d>1e-4){P.x+=dx/d*(rr-d);P.z+=dz/d*(rr-d);}}
@@ -910,7 +910,7 @@ function buildHotbar(){const h=$('hot');let s='';if(buildMode)SKEYS.forEach((k,i
 let lastNight=null;
 function updateHUD(dt){const v=$('vig');v.style.opacity=Math.max(0,parseFloat(v.style.opacity||0)-dt*1.5);
   $('hpb').firstChild.style.width=P.hp+'%';$('fdb').firstChild.style.width=P.food+'%';$('stb').firstChild.style.width=P.stam+'%';
-  setT('res',`🪵 <b>${inv.wood}</b> <em>WOOD</em> &nbsp; ⚙️ <b>${inv.scrap}</b> <em>SCRAP</em><br>✚ <b>${inv.med}</b> <em>MEDKIT [H]</em> &nbsp; 🥫 <b>${inv.food}</b> <em>FOOD [G]</em><br>💀 <b>${P.kills}</b> <em>KILLS</em> &nbsp; 🧟 <b>${zview.size}</b> <em>NEARBY</em>`);
+  setT('res',`🪵 <b>${inv.wood}</b> <em>WOOD</em> &nbsp; ⚙️ <b>${inv.scrap}</b> <em>SCRAP</em><br>✚ <b>${inv.med}</b> <em>MEDKIT [H]</em> &nbsp; 🥫 <b>${inv.food}</b> <em>FOOD [G]</em><br>💀 <b>${P.kills}</b> <em>KILLS</em> &nbsp; 🧟 <b>${zview.size}</b> <em>NEARBY</em><br>${P.sheltered?'🏠 <em>SHELTERED · RECOVERING</em>':''}`);
   const w=WEAP[cur];setT('wname',buildMode?'BUILD MODE':w.n+(reloadT>0?' · reloading':''));setT('wammo',buildMode?ST[SKEYS[bSel]].n:(w.mag?mags[cur]+' / '+inv[w.ammo]:'∞'));
   const di=Math.floor(gt/DAY),fr=(gt%DAY)/DAY,night=fr>=NIGHT;const left=night?(1-fr)*DAY:(NIGHT-fr)*DAY;const mm=Math.floor(left/60),ss=String(Math.floor(left%60)).padStart(2,'0');
   setT('clk1',(night?'🌑 NIGHT ':'☀ DAY ')+(di+1));setT('clk2',night?`The horde is raiding — dawn in ${mm}:${ss}`:`Nightfall in ${mm}:${ss}`);
