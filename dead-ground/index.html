@@ -491,6 +491,7 @@ function randCar(x,z,ang,zone){const r=R(),type=zone==='rural'?(r<.6?'pickup':r<
 // ================= WALK-IN INTERIORS =================
 // Two furnished, enterable safehouses with warm practical lighting.
 function makeInterior(cx,cz,style){
+  houseBounds.push({x:cx,z:cz,w:10,d:8,ang:0});
   const wood=stdM({color:style==='bunker'?0x554331:0x76563a,roughness:.92});
   const plaster=stdM({color:style==='bunker'?0x55534a:0xaaa18b,roughness:1});
   const dark=stdM({color:0x252522,roughness:.9});
