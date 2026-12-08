@@ -387,20 +387,20 @@ function randCar(x,z,ang,zone){const r=R(),type=zone==='rural'?(r<.6?'pickup':r<
     const roomSeed=R(),bedX=(R()-.5)*Math.max(0,w-4),bedZ=-d*.18;
     T(vc(gBox(2.05,.24,2.65,bedX,.55,bedZ),0x493b2c),MG.prop);
     T(vc(gBox(1.92,.2,2.5,bedX,.76,bedZ),pick([0x777263,0x5c665c,0x66504a,0x77716a])),MG.prop);
-    T(vc(gBox(1.05,.14,.48,bedX,.91,bedZ-0.88),0xc1b8a3),MG.prop);
+    T(vc(gBox(1.05,.14,.48,bedX,.91,bedZ-0.88),0xc1b8a3),MG.prop);wallCol(bedX,bedZ,2.05,2.65,1.2);
     const tableX=R()<.5?-w*.25:w*.25,tableZ=d*.22;
     T(vc(gBox(1.65,.13,.85,tableX,1.02,tableZ),0x59412c),MG.prop);
-    for(const sx of[-.7,.7])for(const sz of[-.3,.3])T(vc(gBox(.1,.92,.1,tableX+sx,.52,tableZ+sz),0x393630),MG.iron);
+    for(const sx of[-.7,.7])for(const sz of[-.3,.3])T(vc(gBox(.1,.92,.1,tableX+sx,.52,tableZ+sz),0x393630),MG.iron);wallCol(tableX,tableZ,1.65,.85,1.2);
     // Distinct furniture arrangement and props in every house
     const cabinetX=-Math.sign(tableX||1)*(w*.34),cabinetZ=-d*.35;
     T(vc(gBox(.8,1.35,.55,cabinetX,1.02,cabinetZ),pick([0x514536,0x55584c,0x51413a,0x686052])),MG.prop);
-    for(let sh=0;sh<2;sh++)T(vc(gBox(.86,.06,.58,cabinetX, .65+sh*.5,cabinetZ+.02),0x8a795c),MG.trim);
+    for(let sh=0;sh<2;sh++)T(vc(gBox(.86,.06,.58,cabinetX, .65+sh*.5,cabinetZ+.02),0x8a795c),MG.trim);wallCol(cabinetX,cabinetZ,.8,.58,1.7);
     const chairX=tableX+(tableX>0?-1.2:1.2);
     T(vc(gBox(.55,.12,.55,chairX,.62,tableZ),0x51402e),MG.prop);
-    T(vc(gBox(.55,.72,.12,chairX,.98,tableZ-.22),0x51402e),MG.prop);
+    T(vc(gBox(.55,.72,.12,chairX,.98,tableZ-.22),0x51402e),MG.prop);wallCol(chairX,tableZ-.1,.62,.62,1.25);
     // Kitchen/storage sideboard, boxes and scattered supplies
     T(vc(gBox(1.25,.78,.48,-w*.12,.78,d*.39),0x555047),MG.prop);
-    for(let q=0;q<3;q++){const px=-w*.12+(q-1)*.34;T(vc(gBox(.22,.3,.22,px,1.3,d*.39),pick([0x879078,0x927c50,0x6d7780,0x774a3a])),MG.prop);}
+    for(let q=0;q<3;q++){const px=-w*.12+(q-1)*.34;T(vc(gBox(.22,.3,.22,px,1.3,d*.39),pick([0x879078,0x927c50,0x6d7780,0x774a3a])),MG.prop);}wallCol(-w*.12,d*.39,1.25,.48,1.2);
     const rugX=R()<.5?-w*.2:w*.2;T(vc(gBox(2.6,.025,1.65,rugX,.415,0),pick([0x55483e,0x6a5943,0x4d5145,0x62534d])),MG.trim);\n    // A different room archetype adds a distinct focal prop to each house.
     if(roomSeed<.25){T(vc(gBox(1.25,1.55,.62,w*.31,1.12,-d*.32),0x4a493f),MG.prop);for(let q=0;q<3;q++)T(vc(gBox(.9,.06,.58,w*.31,.65+q*.48,-d*.32+.04),0x9a8764),MG.trim);}
     else if(roomSeed<.5){T(vc(gBox(.8,1.7,.75,-w*.32,1.1,d*.28),0x555d5c),MG.iron);T(vc(gBox(.86,.12,.8,-w*.32,1.85,d*.28),0x9b835e),MG.trim);}
