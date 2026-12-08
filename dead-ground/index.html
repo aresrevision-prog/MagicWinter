@@ -117,7 +117,7 @@ html,body{background:#080b0b;color:#eee8d9}
   <div style="font-size:11px;opacity:.6;margin-top:8px">Your MagicWinter username is your survivor name.</div>
   <div class="ctl"><b>WASD</b> move · <b>Shift</b> sprint · <b>Space</b> jump · <b>Mouse</b> aim · <b>LMB</b> shoot · <b>RMB</b> aim down sights · <b>R</b> reload · <b>1-4</b> weapons<br>
   <b>B</b> build mode (<b>1-7</b> pick, <b>Q</b> rotate, <b>LMB</b> place, <b>RMB</b> demolish) · <b>E</b> search crates / repair · <b>H</b> medkit · <b>G</b> eat · <b>F</b> flashlight · <b>V</b> 1st/3rd person · <b>T</b> chat · <b>Tab</b> scores<br>
-  Every house has a different layout and loot-room feel — enter through the front door. Scavenge by day. Fortify your camp. Every night the horde raids your base — bandits come too.</div>
+  Every house has a different layout — enter through its open front door and search the hidden indoor supply crate [E]. Sheltered indoors, you slowly recover health. Scavenge by day. Fortify your camp. Every night the horde raids your base — bandits come too.</div>
 </div></div>
 
 <script type="module">
@@ -230,7 +230,7 @@ const zoneOf=(cx,cz)=>Math.abs(cx)<=40&&Math.abs(cz)<=40?'camp':Math.max(Math.ab
 const blockLand=(cx,cz,h=20)=>[[-h,-h],[h,-h],[-h,h],[h,h]].every(([a,b])=>landF(cx+a,cz+b)<.9);
 const roadSegs=[];const fields=[];
 function onRoad(x,z,m=6){for(const s of roadSegs){if(s.dir==='z'){if(Math.abs(x-s.v)<m&&z>s.a-m&&z<s.b+m)return true;}else if(Math.abs(z-s.v)<m&&x>s.a-m&&x<s.b+m)return true;}return false;}
-const buildings=[];const crates=[];
+const buildings=[];const crates=[];const houseBounds=[];
 const SHOP_A=["JOE'S","MAPLE","CITY","FAMILY","KING'S","GOLDEN","RIVERSIDE","24/7","ACE","BIG TONY'S","LUCKY","STAR","UNION","HARBOR","OLD TOWN","METRO","SUNRISE","ROSA'S","PIONEER","LIBERTY","CORNER","EAGLE","PARK AVE","MILLER'S","QUICK","NORTH END","SOUTHSIDE","DOWNTOWN","EVERGREEN","CROWN","BLUE MOON","RED ROOSTER","IRON","ISLAND","SEASIDE","LIGHTHOUSE","OAKWOOD","DIXIE","PRIME","VINNY'S"];
 const SHOP_B=['DINER','PHARMACY','HARDWARE','GROCERY','LAUNDROMAT','PAWN SHOP','BAKERY','BARBER','LIQUOR','GUNS & AMMO','PIZZA','BOOKS','TAILOR','MOTEL','AUTO PARTS','CAFE','BANK','DENTAL','FLOWERS','ELECTRONICS','DELI','SPORTS','PET SUPPLY','THRIFT','VIDEO','RECORDS','TOYS','OPTICAL','BURGERS','NOODLES','DONUTS','GYM','TATTOO','JEWELRY','FURNITURE','CLINIC','POST OFFICE','BAR & GRILL','CANDY','SHOES','FISH MARKET','BAIT & TACKLE','CHEMIST','BUTCHER'];
 const usedNames=new Set();
@@ -378,10 +378,10 @@ function randCar(x,z,ang,zone){const r=R(),type=zone==='rural'?(r<.6?'pickup':r<
     wallSeg(.24,H,d, -w/2,H/2+.35,0);wallCol(-w/2,0,.3,d,H);
     wallSeg(.24,H,d, w/2,H/2+.35,0);wallCol(w/2,0,.3,d,H);
     // Front wall split around a 1.6m doorway; lintel above keeps the shell continuous.
-    const gap=1.65,leftW=w/2+dx-gap/2,rightW=w/2-dx-gap/2,leftX=(-w/2+dx-gap/2)/2,rightX=(w/2+dx+gap/2)/2;
+    const gap=1.65,leftW=w/2+dx-gap/2,rightW=w/2-dx-gap/2,leftX=(-w/2+dx-gap/2)/2,rightX=(w/2+dx+gap/2)/2;houseBounds.push({x,z,w,d,ang});
     wallSeg(leftW,H,.24,leftX,H/2+.35,d/2);wallCol(leftX,d/2,leftW,.3,H);
     wallSeg(rightW,H,.24,rightX,H/2+.35,d/2);wallCol(rightX,d/2,rightW,.3,H);
-    wallSeg(gap,H-2.25,.24,dx||0,2.25+(H-2.25)/2,d/2);wallCol(dx||0,d/2,gap,.3,H);
+    wallSeg(gap,H-2.25,.24,dx||0,2.25+(H-2.25)/2,d/2);
     // Floor, worn rug and room-specific clutter
     T(vc(gBox(w-.5,.12,d-.5,0,.34,0,3,3),R()<.5?0x75634a:0x68675c),MG.paint);
     const roomSeed=R(),bedX=(R()-.5)*Math.max(0,w-4),bedZ=-d*.18;
@@ -405,10 +405,9 @@ function randCar(x,z,ang,zone){const r=R(),type=zone==='rural'?(r<.6?'pickup':r<
     // Warm lamp practical, one unique light source per room.
     const lx=(R()-.5)*w*.55,lz=(R()-.5)*d*.45;
     T(vc(gBox(.22,.34,.22,lx,2.15,lz),0xe1b56c),MG.trim);
-    const roomLight=new THREE.PointLight(0xffc987,1.35+R()*.65,Math.max(7,Math.min(12,w+d)),2);
-    const wp=new THREE.Vector3(lx,2.2,lz).applyAxisAngle(new THREE.Vector3(0,1,0),ang);roomLight.position.set(x+wp.x,2.2,z+wp.z);scene.add(roomLight);
+    if(R()<.24&&Math.hypot(x,z)<125){const roomLight=new THREE.PointLight(0xffc987,1.35+R()*.65,Math.max(7,Math.min(12,w+d)),2);const wp=new THREE.Vector3(lx,2.2,lz).applyAxisAngle(new THREE.Vector3(0,1,0),ang);roomLight.position.set(x+wp.x,2.2,z+wp.z);scene.add(roomLight);}
     T(vc(roofGeo(w,d,rh).translate(0,H+.35,0),roofc),MG.shing);T(vc(gableGeo(w,d,rh).translate(0,H+.35,0),sid),MG.sid);
-    T(vc(gBox(1.05,2.15,.12,dx,1.42,d/2+.04),doorc),MG.paint);T(vc(gBox(1.35,2.35,.06,dx,1.5,d/2+.02),trimc),MG.paint);
+    T(vc(gBoxR(1.05,2.15,.12,dx-.25,1.42,d/2-.42,0,-.82,0),doorc),MG.paint);T(vc(gBox(1.35,2.35,.06,dx,1.5,d/2+.02),trimc),MG.paint);
     const win=(wx,wy,wz,rot)=>{const g1=gBox(1.1,1.25,.06,0,0,.04),g2=vc(gBox(1.35,1.5,.05,0,0,0),trimc);for(const gg of[g1,g2]){gg.rotateY(rot);gg.translate(wx,wy,wz);}vc(g1,0x1a2429);T(g1,MG.paint);T(g2,MG.paint);if(shutc&&!rot){for(const s of[-1,1])T(vc(gBox(.45,1.4,.05,wx+s*.95,wy,wz+.03),shutc),MG.paint);}};
     for(let f=0;f<fl;f++){const y=1.75+f*2.9;const n=Math.max(1,Math.floor((w-2)/2.6));for(let i=0;i<n;i++){const wx=-w/2+1.3+i*(w-2.6)/Math.max(1,n-1);if(f===0&&Math.abs(wx-dx)<1.4)continue;win(wx,y,d/2+.01,0);}for(const s of[-1,1])if(R()<.8)win(s*(w/2+.01),y,rnd2(-d/4,d/4),s*Math.PI/2);}
     if(R()<.55){const pw=Math.min(w*.6,5);T(vc(gBox(pw,.25,1.8,dx,.25,d/2+.9),0x77736c),MG.paint);for(const s of[-1,1])T(vc(gBox(.15,2.3,.15,dx+s*(pw/2-.2),1.5,d/2+1.65),trimc),MG.paint);T(vc(gBox(pw+.3,.12,2,dx,2.68,d/2+.95),roofc),MG.paint);}
@@ -420,6 +419,7 @@ function randCar(x,z,ang,zone){const r=R(),type=zone==='rural'?(r<.6?'pickup':r<
     body.computeBoundingBox();const bb=body.boundingBox;const col={x0:bb.min.x,x1:bb.max.x,z0:bb.min.z,z1:bb.max.z,h:H+rh+.4,bld:1};buildings.push(col);
     if(gw){const gg=new THREE.Box3().setFromBufferAttribute(MG.sid[MG.sid.length-1].attributes.position);addStatic({x0:gg.min.x,x1:gg.max.x,z0:gg.min.z,z1:gg.max.z,h:3,bld:1});}
     if(R()<.55){const v=new THREE.Vector3(dx+1.6,0,d/2+1.4).applyAxisAngle(new THREE.Vector3(0,1,0),ang);crates.push({x:x+v.x,z:z+v.z});}
+    if(R()<.38){const side=R()<.5?-1:1;const v=new THREE.Vector3(side*w*.32,0,-d*.29).applyAxisAngle(new THREE.Vector3(0,1,0),ang);crates.push({x:x+v.x,z:z+v.z,house:true});}
     return{w,d};}
   const subB=(bx,bz)=>{for(const[qx,qz]of[[-7.5,-7.5],[7.5,-7.5],[-7.5,7.5],[7.5,7.5]]){if(R()<.12)continue;const face=R()<.5?(qz>0?0:1):(qx>0?2:3);const off=face<2?[qx*.85,qz*.55]:[qx*.55,qz*.85];house(bx+off[0],bz+off[1],face,false);}};
   // ---- farms
@@ -668,7 +668,7 @@ const myId=Math.random().toString(36).slice(2,10);let myName='Survivor',room='PU
 let started=false,isHost=true,hostId=myId,online=false,ch=null,presReady=false,gotSync=false;let peers={};
 const P={x:0,y:0,z:4,vy:0,yaw:0,pitch:0,hp:100,food:100,stam:100,dead:false,deadT:0,kills:0};
 const inv={p:36,r:0,s:0,wood:24,scrap:8,med:1,food:2};const owned=[1,1,0,0];const mags=[0,12,30,6];
-let cur=1,fireCd=0,reloadT=0,thirdP=true,aiming=false,buildMode=false,bSel=0,bRot=0,flashOn=null,chatOpen=false,locked=false;
+let cur=1,fireCd=0,reloadT=0,thirdP=true,aiming=false,buildMode=false,bSel=0,bRot=0,flashOn=null,chatOpen=false,locked=false,animSpeed=0;
 let gt=20,lastRaid=-1;const structs=new Map();const sMeshes=new Map();
 let sim=[];let nextZ=1;const zview=new Map();const remotes=new Map();
 const K={};let mouseDown=false,clicked=false;
@@ -841,16 +841,17 @@ function updatePlayer(dt){fireCd-=dt;
   if(P.dead){P.deadT-=dt;$('deadt').textContent='Respawning at camp in '+Math.ceil(P.deadT);if(P.deadT<=0)respawn();cam();return;}
   if(reloadT>0){reloadT-=dt;if(reloadT<=0)finishReload();}
   let mx=0,mz=0;if(!chatOpen){if(K.KeyW)mz-=1;if(K.KeyS)mz+=1;if(K.KeyA)mx-=1;if(K.KeyD)mx+=1;}
-  const moving=mx||mz;const sprint=K.ShiftLeft&&P.stam>1&&moving&&mz<0&&!aiming;
-  P.stam=clamp(P.stam+(sprint?-22:14)*dt,0,100);let sp=sprint?7.6:4.3;if(aiming)sp*=.55;
+  const moving=mx||mz;const sprint=K.ShiftLeft&&P.stam>1&&moving&&!aiming;
+  P.stam=clamp(P.stam+(sprint?-22:14)*dt,0,100);let sp=sprint?7.6:4.3;if(aiming)sp*=.55;animSpeed+=((moving?sp:0)-animSpeed)*Math.min(1,dt*(moving?12:9));
   if(moving){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);let vx=rx*mx-fx*mz,vz=rz*mx-fz*mz;const l=Math.hypot(vx,vz);P.x+=vx/l*sp*dt;P.z+=vz/l*sp*dt;}
   {const gh=heightAt(P.x,P.z);if(P.grounded&&P.vy<=0&&P.y-gh<.45)P.y=gh;P.vy-=22*dt;P.y+=P.vy*dt;P.grounded=false;if(P.y<=gh){P.y=gh;P.vy=0;P.grounded=true;if(K.Space&&!chatOpen){P.vy=7.2;P.grounded=false;}}}
   collideStatic(P,.4);collideStructs(P,.4,false);for(const v of zview.values()){const dx=P.x-v.x,dz=P.z-v.z,rr=.4+ZT[v.t].r,d=Math.hypot(dx,dz);if(d<rr&&d>1e-4){P.x+=dx/d*(rr-d);P.z+=dz/d*(rr-d);}}
   keepOnLand(P,3);
   P.food=Math.max(0,P.food-dt*.14);if(P.food<=0)P.hp-=dt*.8;else if(P.food>60&&P.hp<100)P.hp=Math.min(100,P.hp+dt*.6);
+  let sheltered=false;for(const h of houseBounds){const dx=P.x-h.x,dz=P.z-h.z,c=Math.cos(h.ang),sn=Math.sin(h.ang),lx=dx*c-dz*sn,lz=dx*sn+dz*c;if(Math.abs(lx)<h.w*.5-.45&&Math.abs(lz)<h.d*.5-.45){sheltered=true;break;}}P.sheltered=sheltered;if(sheltered&&P.food>25)P.hp=Math.min(100,P.hp+dt*.35);
   for(const s of structs.values())if(s.t==='fire'&&Math.hypot(s.x-P.x,s.z-P.z)<5)P.hp=Math.min(100,P.hp+dt*2.5);
   if(P.hp<=0)localDamage(1);
-  me.g.position.set(P.x,P.y,P.z);me.g.rotation.y=P.yaw+Math.PI;animHuman(me,moving,dt,moving?sp:0,cur===0?'walk':'gun');
+  me.g.position.set(P.x,P.y,P.z);me.g.rotation.y=P.yaw+Math.PI;animHuman(me,animSpeed>.14,dt,animSpeed,cur===0?'walk':'gun');
   if(!buildMode&&locked&&!chatOpen&&mouseDown&&(WEAP[cur].auto||clicked))fire();clicked=false;
   cam();updateBuildGhost();updateInteract();}
 function fire(){const w=WEAP[cur];if(fireCd>0||reloadT>0)return;
@@ -891,7 +892,7 @@ function updateInteract(){const d=lookDir();const o=camera.position;const r=rayS
   for(const c of crates){c.m.visible=c.until<=gt;if(!c.m.visible)continue;const dd=Math.hypot(c.x-P.x,c.z-P.z);if(dd<cd){cd=dd;nearCrate=c;}}
   let txt='';if(nearCrate)txt='<b>E</b> — Search supply crate';else if(lookS){const T=ST[lookS.t];txt=T.n+' '+Math.max(0,Math.round(lookS.hp))+'/'+T.hp+(lookS.hp<T.hp?' · <b>E</b> repair (1 wood)':'')+(buildMode?' · <b>RMB</b> demolish':'');}
   const pr=$('prompt');if(txt){pr.style.display='block';if(pr._t!==txt){pr.innerHTML=txt;pr._t=txt;}}else pr.style.display='none';}
-function interact(){if(P.dead)return;if(nearCrate){const c=nearCrate;c.until=gt+150;send({k:'loot',i:c.i});lootRoll();lootRoll();sfx('pick');return;}
+function interact(){if(P.dead)return;if(nearCrate){const c=nearCrate;c.until=gt+150;send({k:'loot',i:c.i});lootRoll();lootRoll();if(c.house){lootRoll();toast('House stash searched');}sfx('pick');return;}
   if(lookS&&lookS.hp<ST[lookS.t].hp){if(inv.wood<1){toast('Need wood to repair');return;}inv.wood--;if(isHost){lookS.hp=Math.min(ST[lookS.t].hp,lookS.hp+80);changedS.add(lookS.id);}else{lookS.hp=Math.min(ST[lookS.t].hp,lookS.hp+80);send({k:'rep',id:lookS.id});}sfx('build');}}
 function lootRoll(){const r=Math.random();if(r<.08){const w=!owned[2]?2:!owned[3]?3:0;if(w){owned[w]=1;toast('Found a '+WEAP[w].n+'!');inv[WEAP[w].ammo]+=w===2?30:8;return;}}
   if(r<.36){const n=4+(Math.random()*5|0);inv.wood+=n;toast('+'+n+' wood');}else if(r<.56){const n=2+(Math.random()*3|0);inv.scrap+=n;toast('+'+n+' scrap');}
